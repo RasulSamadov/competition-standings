@@ -1,0 +1,265 @@
+@import "tailwindcss";
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Design system — "Arena HUD" v2: dark, high-contrast, real-time monitoring.
+   Premium finish: liquid-glass refraction, no neon glows, spring motion.
+   ────────────────────────────────────────────────────────────────────────── */
+@theme {
+  --color-bg: #070a12;
+  --color-surface: #0e1320;
+  --color-surface-2: #141b2d;
+  --color-surface-3: #1b2438;
+  --color-line: #222c44;
+  --color-line-strong: #34415e;
+  --color-fg: #e9edf7;
+  --color-muted: #94a1be;
+  --color-faint: #5c6885;
+
+  --color-primary: #4f8bff;
+  --color-primary-strong: #2f6dff;
+  --color-primary-dim: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  --color-cyan: #29e3dd;
+  --color-live: #ff3d57;
+  --color-win: #2bd576;
+  --color-gold: #ffc53d;
+  --color-silver: #c6d0e3;
+  --color-bronze: #e08a4b;
+  --color-amber: #ff9f43;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", monospace;
+  --font-display: var(--font-outfit), var(--font-geist-sans), sans-serif;
+
+  --radius-card: 20px;
+  --radius-lg: 14px;
+  --radius-md: 10px;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-line);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Ambient arena backdrop: faint grid + soft corner light, fixed behind content. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      radial-gradient(1000px 520px at 10% -10%, color-mix(in srgb, var(--color-primary) 10%, transparent), transparent 60%),
+      radial-gradient(900px 480px at 100% 0%, color-mix(in srgb, var(--color-cyan) 7%, transparent), transparent 55%),
+      linear-gradient(var(--color-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--color-line) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+    opacity: 0.45;
+    mask-image: linear-gradient(180deg, #000 0%, #000 55%, transparent 100%);
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-primary) 40%, transparent);
+    color: #fff;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  /* Slim dark scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line-strong) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: var(--color-line-strong);
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: padding-box;
+  }
+}
+
+/* ── Reusable component classes ───────────────────────────────────────────── */
+@layer components {
+  .panel {
+    background: linear-gradient(180deg, var(--color-surface-2), var(--color-surface));
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+  }
+
+  .glass {
+    background: color-mix(in srgb, var(--color-surface-2) 78%, transparent);
+    border: 1px solid color-mix(in srgb, #fff 8%, transparent);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, #fff 9%, transparent),
+      0 20px 40px -15px color-mix(in srgb, #000 35%, transparent);
+    backdrop-filter: blur(16px);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    border: 1px solid var(--color-line-strong);
+    background: var(--color-surface-3);
+    color: var(--color-muted);
+  }
+
+  .num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    border-radius: var(--radius-md);
+    padding: 0.65rem 1rem;
+    transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    cursor: pointer;
+    border: 1px solid transparent;
+    user-select: none;
+  }
+  .btn:active {
+    transform: translateY(1px) scale(0.98);
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background: linear-gradient(180deg, var(--color-primary), var(--color-primary-strong));
+    color: #fff;
+    /* No outer glow — premium inner refraction instead. */
+    box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 25%, transparent);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: linear-gradient(180deg, #6a9dff, var(--color-primary));
+  }
+  .btn-ghost {
+    background: var(--color-surface-3);
+    border-color: var(--color-line-strong);
+    color: var(--color-fg);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    border-color: var(--color-primary);
+    color: #fff;
+  }
+  .btn-danger {
+    background: color-mix(in srgb, var(--color-live) 16%, var(--color-surface-3));
+    border-color: color-mix(in srgb, var(--color-live) 50%, transparent);
+    color: #ffd9df;
+  }
+  .btn-danger:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--color-live) 26%, var(--color-surface-3));
+  }
+
+  .field {
+    width: 100%;
+    background: var(--color-surface);
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-md);
+    padding: 0.7rem 0.9rem;
+    color: var(--color-fg);
+    font-size: 0.95rem;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .field::placeholder {
+    color: var(--color-faint);
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 18%, transparent);
+  }
+
+  .label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--color-muted);
+    margin-bottom: 0.35rem;
+    letter-spacing: 0.01em;
+  }
+}
+
+/* ── Animations ───────────────────────────────────────────────────────────── */
+@keyframes live-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-live) 55%, transparent); }
+  50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-live) 0%, transparent); }
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pop {
+  0% { transform: scale(0.7); opacity: 0; }
+  70% { transform: scale(1.08); }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes ticker {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.live-dot {
+  animation: live-pulse 1.6s ease-out infinite;
+}
+.blink {
+  animation: blink 1.4s ease-in-out infinite;
+}
+.fade-up {
+  animation: fade-up 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.score-pop {
+  animation: pop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+
+.animate-marquee {
+  animation: ticker 24s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
